@@ -1,6 +1,6 @@
 # AutoInspect AI
 
-Local M.Tech Advanced Computing project for Indian used-car price estimation and visible damage review. FastAPI serves the built React dashboard and REST API on one loopback port. No account, paid service, GPU or external prediction API is required.
+project for Indian used-car price estimation and visible damage review. FastAPI serves the built React dashboard and REST API on one loopback port. No account, paid service, GPU or external prediction API is required.
 
 ![AutoInspect AI overview](docs/overview.png)
 
@@ -27,19 +27,19 @@ Standalone Car Valuation and Damage Inspection support shorter demos. Dataset An
 
 ## Structure and architecture
 
-| Path | Responsibility |
-|---|---|
-| frontend/src | React views, local theme, native fetch, Recharts, Lucide, responsive CSS |
-| frontend/public | Local automotive hero image |
-| backend/main.py | FastAPI validation, valuation, review, temporary drafts and SQLite |
-| backend/vision.py | CPU inference, image normalization and annotation |
-| backend/report.py | ReportLab report with paired photographs |
-| ml/train.py | Cleaning, feature engineering, tuning, selection and evaluation |
-| scripts | Integrity-checked asset acquisition and browser launcher |
-| config/repair_costs.json | Editable category bands and segment multipliers |
-| data, models, evaluation | Generated locally and excluded from Git |
-| tests, frontend/check.cjs | Python integration suite and Edge workflow |
-| docs | [Research notes and diagrams](docs/academic.md), [results and viva](docs/results.md) |
+| Path                      | Responsibility                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| frontend/src              | React views, local theme, native fetch, Recharts, Lucide, responsive CSS             |
+| frontend/public           | Local automotive hero image                                                          |
+| backend/main.py           | FastAPI validation, valuation, review, temporary drafts and SQLite                   |
+| backend/vision.py         | CPU inference, image normalization and annotation                                    |
+| backend/report.py         | ReportLab report with paired photographs                                             |
+| ml/train.py               | Cleaning, feature engineering, tuning, selection and evaluation                      |
+| scripts                   | Integrity-checked asset acquisition and browser launcher                             |
+| config/repair_costs.json  | Editable category bands and segment multipliers                                      |
+| data, models, evaluation  | Generated locally and excluded from Git                                              |
+| tests, frontend/check.cjs | Python integration suite and Edge workflow                                           |
+| docs                      | [Research notes and diagrams](docs/academic.md), [results and viva](docs/results.md) |
 
 ## Manual setup and development
 
@@ -75,18 +75,18 @@ For hot reload, run npm.cmd run dev from frontend in a second terminal. Vite pro
 
 All paths below start with /api. Inspect the generated /docs for schemas and try requests there.
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | /health, /status, /brands, /models?brand=Maruti | Availability and catalog |
-| GET | /dataset/statistics, /dataset/records, /model/metrics | Cleaned records and evaluation |
-| POST | /predict-price | Vehicle JSON to INR baseline |
-| POST | /detect-damage?threshold=0.35 | One multipart file field named file, returns photo ID, base64 JPEGs and boxes |
-| POST | /estimate-repair | Photo IDs, excluded photoID-index keys, segment and optional quote |
-| POST | /complete-assessment | Review plus vehicle, returns draft ID and valuation |
-| GET | /report/{id} | PDF for a draft or saved assessment |
-| POST | /inspections/{id} | Persist a draft |
-| GET | /inspections, /inspections/{id} | History summaries and saved detail |
-| DELETE | /inspections/{id} | Remove saved inspection |
+| Method | Path                                                  | Purpose                                                                       |
+| ------ | ----------------------------------------------------- | ----------------------------------------------------------------------------- |
+| GET    | /health, /status, /brands, /models?brand=Maruti       | Availability and catalog                                                      |
+| GET    | /dataset/statistics, /dataset/records, /model/metrics | Cleaned records and evaluation                                                |
+| POST   | /predict-price                                        | Vehicle JSON to INR baseline                                                  |
+| POST   | /detect-damage?threshold=0.35                         | One multipart file field named file, returns photo ID, base64 JPEGs and boxes |
+| POST   | /estimate-repair                                      | Photo IDs, excluded photoID-index keys, segment and optional quote            |
+| POST   | /complete-assessment                                  | Review plus vehicle, returns draft ID and valuation                           |
+| GET    | /report/{id}                                          | PDF for a draft or saved assessment                                           |
+| POST   | /inspections/{id}                                     | Persist a draft                                                               |
+| GET    | /inspections, /inspections/{id}                       | History summaries and saved detail                                            |
+| DELETE | /inspections/{id}                                     | Remove saved inspection                                                       |
 
 The server keeps the last 32 processed views and six drafts in memory. Saved inspections contain normalized photographs and personal details in unencrypted data/history.sqlite. Deleting an inspection removes the history record. Cached images may remain until eviction or shutdown. Avoid sensitive images and use protected local storage.
 
