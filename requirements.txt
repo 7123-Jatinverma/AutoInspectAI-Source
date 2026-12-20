@@ -1,0 +1,10 @@
+scikit-learn==1.4.2
+numpy<2
+pandas==2.2.2
+fastapi>=0.115,<1
+uvicorn
+python-multipart
+pillow>=10
+reportlab
+httpx
+scipy==1.13.0

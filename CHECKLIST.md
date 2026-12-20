@@ -1,0 +1,4 @@
+- [x] Data and regression
+- [x] API and interface
+- [x] Vision and reports
+- [x] Analytics, tests and docs
