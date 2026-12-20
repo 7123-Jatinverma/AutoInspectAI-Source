@@ -1,4 +1,7 @@
 import os, json, sqlite3, uuid
+from contextvars import ContextVar
+import re
+import secrets
 from datetime import datetime
 from pathlib import Path
 from contextlib import closing
@@ -8,6 +11,7 @@ from threading import RLock
 import pandas as pd
 import joblib
 from fastapi import FastAPI, HTTPException, UploadFile, Query, Response
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -23,7 +27,36 @@ app.add_middleware(
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type"],
 )
-db = os.getenv("INSPECTIONS_DB", "data/history.sqlite")
+public_demo = os.getenv("PUBLIC_DEMO") == "1"
+visitor = ContextVar("visitor", default="")
+db = ":memory:" if public_demo else os.getenv("INSPECTIONS_DB", "data/history.sqlite")
+
+if public_demo:
+    @app.middleware("http")
+    async def isolate(request, call_next):
+        cookie = request.cookies.get("__Host-autoinspect", "")
+        fresh = not re.fullmatch("[0-9a-f]{64}", cookie)
+        if fresh:
+            cookie = secrets.token_hex(32)
+        if request.method == "POST":
+            size = request.headers.get("content-length", "")
+            if not size.isdigit() or len(size) > 9 or int(size) > 9 * 1024**2:
+                return JSONResponse({"detail": "Invalid upload size"}, status_code=413)
+        token = visitor.set(cookie)
+        try:
+            response = await call_next(request)
+        finally:
+            visitor.reset(token)
+        if fresh:
+            response.set_cookie("__Host-autoinspect", cookie, secure=True,
+                                httponly=True, samesite="lax", path="/")
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
+
+
+def cache_key(key):
+    return (visitor.get(), key) if public_demo else key
+
 with closing(sqlite3.connect(db)) as con:
     con.execute(
         "CREATE TABLE IF NOT EXISTS inspections(id TEXT PRIMARY KEY, summary TEXT, body TEXT)"
@@ -50,7 +83,7 @@ lock = RLock()
 def cache(store, data, limit):
     with lock:
         data["id"] = uuid.uuid4().hex[:16]
-        store[data["id"]] = data
+        store[cache_key(data["id"])] = data
         if len(store) > limit:
             store.popitem(last=False)
         return data
@@ -145,7 +178,7 @@ def calculate(review):
     items = []
     images = []
     for i, key in enumerate(review.photos):
-        p = photos.get(key)
+        p = photos.get(cache_key(key))
         if p is None:
             raise HTTPException(410, "Photo expired. Analyze again.")
         images.append(p)
@@ -244,8 +277,11 @@ def delete(key: str):
 
 @app.get("/api/report/{key}")
 def report(key: str):
+    draft = drafts.get(cache_key(key))
+    if public_demo and not draft:
+        raise HTTPException(404, "Report unavailable")
     return Response(
-        pdf(drafts.get(key) or read(key)),
+        pdf(draft or read(key)),
         media_type="application/pdf",
         headers={
             "Content-Disposition": f'attachment; filename="AutoInspect-{key}.pdf"'
@@ -253,5 +289,11 @@ def report(key: str):
     )
 
 
-if Path("frontend/dist").is_dir():
-    app.mount("/", StaticFiles(directory="frontend/dist", html=True))
+if public_demo:
+    app.router.routes[:] = [
+        route for route in app.routes if not route.path.startswith("/api/inspections")
+    ]
+
+ui = Path("frontend/dist-public" if public_demo else "frontend/dist")
+if ui.is_dir():
+    app.mount("/", StaticFiles(directory=ui, html=True))

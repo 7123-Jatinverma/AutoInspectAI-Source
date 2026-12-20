@@ -371,6 +371,7 @@ export function Workspace({ rows, status, page, run }) {
           >
             <UploadCloud size={40} /> Drop photos or click to browse{" "}
             <p>JPG, PNG or WebP · 8 MB each · Up to 8 views</p>
+            {import.meta.env.VITE_PUBLIC_DEMO === "1" && <p>Photos are processed on a cloud server. Avoid faces, plates and personal details. Previews expire as the cache fills or the server restarts.</p>}
             <input
               type="file"
               multiple
@@ -539,7 +540,7 @@ export function Workspace({ rows, status, page, run }) {
                   <Download />
                   Download PDF Report
                 </a>
-                <button
+                {import.meta.env.VITE_PUBLIC_DEMO !== "1" && <button
                   disabled={saved}
                   onClick={() =>
                     run(async () => {
@@ -549,7 +550,7 @@ export function Workspace({ rows, status, page, run }) {
                   }
                 >
                   {saved ? "Inspection saved" : "Save Inspection"}
-                </button>
+                </button>}
                 <button className="alt" onClick={reset}>
                   Start New Assessment
                 </button>

@@ -366,9 +366,9 @@ export function About() {
           config/repair_costs.json.
         </p>
         <p>
-          Photos are processed locally. Saved reports retain images in SQLite
+          {import.meta.env.VITE_PUBLIC_DEMO === "1" ? "This cloud demo keeps photos and reports in server memory until eviction or shutdown. Download your PDF before leaving." : <>Photos are processed locally. Saved reports retain images in SQLite
           until deleted. Unsaved previews remain in server memory until eviction
-          or shutdown.
+          or shutdown.</>}
         </p>
         <a href="/docs">Explore the API</a>
       </div>

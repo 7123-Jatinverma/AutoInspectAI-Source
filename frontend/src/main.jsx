@@ -251,7 +251,8 @@ function Archive({ run }) {
   );
 }
 function App() {
-  const current = () => Math.max(0, routes.indexOf(location.hash.slice(1)));
+  const demo = import.meta.env.VITE_PUBLIC_DEMO === "1";
+  const current = () => demo && location.hash === "#history" ? 0 : Math.max(0, routes.indexOf(location.hash.slice(1)));
   const [page, setPage] = useState(current),
     [open, toggle] = useState(false),
     [dark, theme] = useState(false),
@@ -305,6 +306,7 @@ function App() {
           AutoInspect <em>AI</em>
         </div>
         {names.map((t, i) => {
+          if (demo && i === 6) return null;
           const Icon = icons[i];
           return (
             <React.Fragment key={t}>
@@ -325,9 +327,9 @@ function App() {
         })}
         <footer>
           <ShieldCheck />
-          Local workspace
+          {demo ? "Public demo" : "Local workspace"}
           <br />
-          Private by design
+          {demo ? "History disabled" : "Private by design"}
         </footer>
       </aside>
       <main>
